@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../database/prisma/prisma.module';
+import { StorageModule } from '../storage/storage.module';
 import { ProviderFactory } from '../providers/provider.factory';
 import { EMAIL_PROVIDERS } from '../providers/provider.interface';
 import { SmtpProvider } from '../providers/smtp.provider';
@@ -9,7 +10,7 @@ import { EmailController } from './email.controller';
 import { EmailService } from './email.service';
 
 @Module({
-  imports: [PrismaModule, AuthModule, WebhookModule],
+  imports: [PrismaModule, AuthModule, StorageModule, WebhookModule],
   controllers: [EmailController],
   providers: [
     EmailService,

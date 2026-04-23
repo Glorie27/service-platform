@@ -74,6 +74,27 @@ def get_public_file_path(
     return absolute_path, storage_object
 
 
+def get_storage_object_download_path(
+    db: Session,
+    settings: Settings,
+    account_id: str,
+    storage_object_id: str,
+) -> tuple[Path, StorageObject]:
+    storage_object = get_storage_object_for_account(db, account_id, storage_object_id)
+    if not storage_object or storage_object.status != ObjectStatus.stored:
+        raise HTTPException(status_code=404, detail="Storage object not found.")
+
+    absolute_path, _ = resolve_storage_path(
+        settings.storage_root,
+        account_id,
+        storage_object.object_key,
+    )
+    if not absolute_path.exists() or not absolute_path.is_file():
+        raise HTTPException(status_code=404, detail="Storage object file not found.")
+
+    return absolute_path, storage_object
+
+
 def _build_direct_upload_source_url(upload_file: UploadFile) -> str:
     filename = Path(upload_file.filename or "upload").name or "upload"
     return f"direct-upload://{filename}"

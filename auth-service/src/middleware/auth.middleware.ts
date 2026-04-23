@@ -13,9 +13,10 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 
   try {
     const payload = verifyAccessToken(token);
-    req.user = payload;
+    // Store the entire payload on req.user
+    req.user = payload as any;
     next();
-  } catch {
+  } catch (error) {
     res.status(401).json({ message: "Invalid or expired token" });
   }
 }

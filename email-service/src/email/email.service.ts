@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EmailMessage, AttemptStatus } from '@prisma/client';
 import { PrismaService } from '../database/prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { ProviderFactory } from '../providers/provider.factory';
 import { WebhookService } from '../webhooks/webhook.service';
 import { SendEmailDto } from './dto/send-email.dto';
@@ -10,6 +11,7 @@ import { SendInvitationEmailDto } from './dto/send-invitation-email.dto';
 export class EmailService {
   constructor(
     private readonly prismaService: PrismaService,
+    private readonly storageService: StorageService,
     private readonly providerFactory: ProviderFactory,
     private readonly webhookService: WebhookService,
   ) {}
@@ -27,6 +29,14 @@ export class EmailService {
         html: payload.html,
         text: payload.text,
         status: 'queued',
+        attachments: {
+          create: payload.attachments?.map(att => ({
+            filename: att.filename,
+            contentType: att.contentType,
+            sizeBytes: att.sizeBytes,
+            storageObjectId: att.storageObjectId,
+          })) || [],
+        },
       },
     });
 
@@ -92,11 +102,21 @@ export class EmailService {
   ): Promise<void> {
     const emailMessage = await this.prismaService.emailMessage.findUnique({
       where: { id: emailMessageId },
+      include: { attachments: true },
     });
 
     if (!emailMessage) {
       return;
     }
+
+    // Fetch attachment buffers
+    const attachments = await Promise.all(
+      emailMessage.attachments.map(async (att) => ({
+        filename: att.filename,
+        content: await this.storageService.getFileByObjectId(att.storageObjectId),
+        contentType: att.contentType,
+      })),
+    );
 
     const providers = this.providerFactory.getProvidersInOrder();
 
@@ -110,6 +130,7 @@ export class EmailService {
             subject: emailMessage.subject,
             html: emailMessage.html,
             text: emailMessage.text ?? undefined,
+            attachments,
           });
 
           await this.recordAttempt(emailMessage.id, provider.name, 'sent');

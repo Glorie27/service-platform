@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 import { Transporter } from 'nodemailer';
-import { SendEmailDto } from '../email/dto/send-email.dto';
+import { SendEmailPayload } from '../email/interfaces/send-email-payload.interface';
 import { DeliveryResult } from '../email/interfaces/delivery-result.interface';
 import { EmailProvider } from './provider.interface';
 
@@ -42,13 +42,20 @@ export class SmtpProvider implements EmailProvider {
     });
   }
 
-  async send(payload: SendEmailDto): Promise<DeliveryResult> {
+  async send(payload: SendEmailPayload): Promise<DeliveryResult> {
+    const attachments = payload.attachments?.map(att => ({
+      filename: att.filename,
+      content: att.content,
+      contentType: att.contentType,
+    }));
+
     const result = await this.transporter.sendMail({
       from: `"DRID UNIBEN" <${this.fromAddress}>`,
       to: payload.to,
       subject: payload.subject,
       html: payload.html,
       text: payload.text,
+      attachments,
     });
 
     return {

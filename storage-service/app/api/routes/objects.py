@@ -11,6 +11,7 @@ from app.schemas.mappers import to_storage_object_response
 from app.schemas.objects import QueueStorageResponse, StorageObjectResponse, StoreObjectRequest
 from app.services.storage_service import (
     get_public_file_path,
+    get_storage_object_download_path,
     get_status,
     process_storage_object,
     queue_storage,
@@ -89,6 +90,18 @@ def get_public_file_route(
     settings: Settings = Depends(get_settings),
 ):
     file_path, storage_object = get_public_file_path(db, settings, account_id, object_key)
+    return FileResponse(path=file_path, media_type=storage_object.content_type or None)
+
+
+@router.get("/{object_id}/download", response_class=FileResponse)
+def download_storage_object_route(
+    object_id: str,
+    auth: tuple[str, str] = Depends(require_api_key),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    account_id, _ = auth
+    file_path, storage_object = get_storage_object_download_path(db, settings, account_id, object_id)
     return FileResponse(path=file_path, media_type=storage_object.content_type or None)
 
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { SendEmailDto } from '../email/dto/send-email.dto';
+import { SendEmailPayload } from '../email/interfaces/send-email-payload.interface';
 import { DeliveryResult } from '../email/interfaces/delivery-result.interface';
 import { EmailProvider } from './provider.interface';
 
@@ -8,7 +8,7 @@ import { EmailProvider } from './provider.interface';
 export class MailgunProvider implements EmailProvider {
   readonly name = 'mailgun';
 
-  async send(payload: SendEmailDto): Promise<DeliveryResult> {
+  async send(payload: SendEmailPayload): Promise<DeliveryResult> {
     if (payload.subject.toLowerCase().includes('[fail-mailgun]')) {
       throw new Error('Mailgun simulated failure.');
     }

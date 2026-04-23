@@ -5,6 +5,7 @@ import { validate } from './config/validation';
 import { PrismaModule } from './database/prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { EmailModule } from './email/email.module';
+import { StorageModule } from './storage/storage.module';
 import { WebhookModule } from './webhooks/webhook.module';
 
 @Module({
@@ -17,6 +18,7 @@ import { WebhookModule } from './webhooks/webhook.module';
     PrismaModule,
     AuthModule,
     EmailModule,
+    StorageModule,
     WebhookModule,
   ],
 })

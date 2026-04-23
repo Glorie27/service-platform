@@ -12,4 +12,8 @@ export default () => ({
     pass: process.env.SMTP_PASS,
     from: process.env.EMAIL_FROM,
   },
+  storage: {
+    serviceUrl: process.env.STORAGE_SERVICE_URL,
+    apiKey: process.env.STORAGE_API_KEY,
+  },
 });

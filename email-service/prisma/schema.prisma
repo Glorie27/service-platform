@@ -39,6 +39,7 @@ model EmailMessage {
   providerUsed String?
   createdAt    DateTime          @default(now())
   attempts     ProviderAttempt[]
+  attachments  Attachment[]
 
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
@@ -52,6 +53,20 @@ model ProviderAttempt {
   status         AttemptStatus
   errorMessage   String?
   createdAt      DateTime      @default(now())
+
+  emailMessage EmailMessage @relation(fields: [emailMessageId], references: [id], onDelete: Cascade)
+
+  @@index([emailMessageId])
+}
+
+model Attachment {
+  id             String       @id @default(cuid())
+  emailMessageId String
+  filename       String
+  contentType    String
+  sizeBytes      Int
+  storageObjectId String
+  createdAt      DateTime     @default(now())
 
   emailMessage EmailMessage @relation(fields: [emailMessageId], references: [id], onDelete: Cascade)
 

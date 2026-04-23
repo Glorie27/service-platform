@@ -21,6 +21,8 @@ export function validate(config: EnvConfig): EnvConfig {
     'SMTP_USER',
     'SMTP_PASS',
     'EMAIL_FROM',
+    'STORAGE_SERVICE_URL',
+    'STORAGE_API_KEY',
   ];
   for (const variable of requiredVars) {
     if (!config[variable]) {
@@ -36,6 +38,10 @@ export function validate(config: EnvConfig): EnvConfig {
   const smtpPort = Number(config.SMTP_PORT);
   if (Number.isNaN(smtpPort) || smtpPort <= 0) {
     throw new Error('SMTP_PORT must be a positive number.');
+  }
+
+  if (!isValidUrl(config.STORAGE_SERVICE_URL)) {
+    throw new Error('STORAGE_SERVICE_URL must be a valid URL.');
   }
 
   if (config.SHADOW_DATABASE_URL && !isValidUrl(config.SHADOW_DATABASE_URL)) {
